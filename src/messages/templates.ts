@@ -83,19 +83,39 @@ export const scheduledMessages: ScheduledMessage[] = [
     foto: "https://picsum.photos/seed/activos1630/800/600",
     parseMode: "Markdown",
   },
-  // Mensajes sin check en tu tabla pero los dejamos comentados por si los activás:
-  // {
-  //   id: "bono_tarde",
-  //   cron: "0 20 * * *",
-  //   caption: `🌇 *BONO TARDE 100* 🌇`,
-  //   foto: "https://picsum.photos/seed/bono_tarde/800/600",
-  //   parseMode: "Markdown",
-  // },
-  // {
-  //   id: "falta_30_tarde",
-  //   cron: "30 21 * * *",
-  //   caption: `⏰ *FALTAN 30 MIN PARA QUE ACABE EL BONO TARDE* ⏰`,
-  //   foto: "https://picsum.photos/seed/falta30tarde/800/600",
-  //   parseMode: "Markdown",
-  // },
+  {
+    id: "resenias_canal",
+    cron: "30 8 * * *", // 08:30
+    caption: `⭐ *¡Subimos reseñas al canal!* ⭐\nMínimo 2 reseñas nuevas ya disponibles.`,
+    foto: "https://picsum.photos/seed/resenias/800/600",
+    parseMode: "Markdown",
+  },
+  {
+    id: "chequear_usuarios",
+    cron: "30 9 * * *", // 09:30
+    caption: `👥 *Chequeo de usuarios nuevos* 👥\nRevisando altas — ¡bienvenidos a los nuevos!`,
+    foto: "https://picsum.photos/seed/usuarios/800/600",
+    parseMode: "Markdown",
+  },
+  {
+    id: "fichas_extra",
+    cron: "0 15 * * *", // 15:00
+    caption: `🎁 *Beneficios fichas extra* 🎁\n¡Mirá este beneficio exclusivo!`,
+    foto: "https://picsum.photos/seed/fichas/800/600",
+    parseMode: "Markdown",
+  },
+  {
+    id: "bono_tarde",
+    cron: "0 20 * * *", // 20:00
+    caption: `🌇 *BONO TARDE 100%* 🌇\n¡Bono de la tarde disponible!`,
+    foto: "https://picsum.photos/seed/bono_tarde/800/600",
+    parseMode: "Markdown",
+  },
+  {
+    id: "falta_30_tarde",
+    cron: "30 21 * * *", // 21:30
+    caption: `⏰ *¡FALTAN 30 MIN PARA QUE ACABE EL BONO TARDE!* ⏰\nÚltima oportunidad.`,
+    foto: "https://picsum.photos/seed/falta30tarde/800/600",
+    parseMode: "Markdown",
+  },
 ];
