@@ -15,10 +15,17 @@ export function setupScheduler(bot: Bot): void {
       async () => {
         try {
           if (msg.foto) {
-            await bot.api.sendPhoto(config.chatId, msg.foto, {
-              caption: msg.caption,
-              parse_mode: msg.parseMode,
-            });
+            try {
+              await bot.api.sendPhoto(config.chatId, msg.foto, {
+                caption: msg.caption,
+                parse_mode: msg.parseMode,
+              });
+            } catch (photoErr) {
+              console.warn(`[scheduler] sendPhoto falló ${msg.id}, fallback a texto`, photoErr);
+              await bot.api.sendMessage(config.chatId, `${msg.caption}\n${msg.foto}`, {
+                parse_mode: msg.parseMode,
+              });
+            }
           } else {
             await bot.api.sendMessage(config.chatId, msg.caption, {
               parse_mode: msg.parseMode,

@@ -29,6 +29,14 @@ export function createBot(): Bot {
     await ctx.reply(messages.reglas, { parse_mode: "Markdown" });
   });
 
+  // /id -> dice el ID del chat donde se ejecuta (usalo DENTRO del grupo)
+  bot.command("id", async (ctx) => {
+    await ctx.reply(`chat id: ${ctx.chat?.id}\ntype: ${ctx.chat?.type}`);
+  });
+  bot.command("chatid", async (ctx) => {
+    await ctx.reply(`chat id: ${ctx.chat?.id}\ntype: ${ctx.chat?.type}`);
+  });
+
   // /test -> envía un mensaje de prueba a la comunidad (solo vos)
   bot.command("test", async (ctx) => {
     if (!config.chatId) return ctx.reply("CHAT_ID vacío en .env");
@@ -36,10 +44,14 @@ export function createBot(): Bot {
       const { scheduledMessages } = await import("./messages/templates.js");
       const msg = scheduledMessages[0]; // bono_noche
       if (msg.foto) {
-        await ctx.api.sendPhoto(config.chatId, msg.foto, {
-          caption: msg.caption,
-          parse_mode: msg.parseMode,
-        });
+        try {
+          await ctx.api.sendPhoto(config.chatId, msg.foto, {
+            caption: msg.caption,
+            parse_mode: msg.parseMode,
+          });
+        } catch {
+          await ctx.api.sendMessage(config.chatId, `${msg.caption}\n${msg.foto}`, { parse_mode: msg.parseMode });
+        }
       } else {
         await ctx.api.sendMessage(config.chatId, msg.caption, { parse_mode: msg.parseMode });
       }
@@ -57,7 +69,11 @@ export function createBot(): Bot {
     for (const msg of scheduledMessages) {
       try {
         if (msg.foto) {
-          await ctx.api.sendPhoto(config.chatId, msg.foto, { caption: msg.caption, parse_mode: msg.parseMode });
+          try {
+            await ctx.api.sendPhoto(config.chatId, msg.foto, { caption: msg.caption, parse_mode: msg.parseMode });
+          } catch {
+            await ctx.api.sendMessage(config.chatId, `${msg.caption}\n${msg.foto}`, { parse_mode: msg.parseMode });
+          }
         } else {
           await ctx.api.sendMessage(config.chatId, msg.caption, { parse_mode: msg.parseMode });
         }
