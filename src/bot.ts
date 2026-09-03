@@ -37,24 +37,30 @@ export function createBot(): Bot {
     await ctx.reply(`chat id: ${ctx.chat?.id}\ntype: ${ctx.chat?.type}`);
   });
 
-  // /test -> envía un mensaje de prueba a las comunidades (solo vos)
+  // /test -> envía el bono_noche del DIA DE HOY (según calendar.ts)
   bot.command("test", async (ctx) => {
     if (config.chatIds.length === 0) return ctx.reply("CHAT_IDS vacío en .env");
     try {
       const { scheduledMessages } = await import("./messages/templates.js");
-      const msg = scheduledMessages[0]; // bono_noche
+      const { calendar } = await import("./messages/calendar.js");
+      const day = new Date().getDate();
+      const base = scheduledMessages[0]; // bono_noche
+      const dayContent = calendar[day]?.[base.id];
+      const caption = dayContent?.caption ?? base.caption;
+      const foto = dayContent?.foto ?? base.foto;
+      const parseMode = dayContent?.parseMode ?? base.parseMode;
       for (const chatId of config.chatIds) {
-        if (msg.foto) {
+        if (foto) {
           try {
-            await ctx.api.sendPhoto(chatId, msg.foto, { caption: msg.caption, parse_mode: msg.parseMode });
+            await ctx.api.sendPhoto(chatId, foto, { caption, parse_mode: parseMode });
           } catch {
-            await ctx.api.sendMessage(chatId, `${msg.caption}\n${msg.foto}`, { parse_mode: msg.parseMode });
+            await ctx.api.sendMessage(chatId, `${caption}\n${foto}`, { parse_mode: parseMode });
           }
         } else {
-          await ctx.api.sendMessage(chatId, msg.caption, { parse_mode: msg.parseMode });
+          await ctx.api.sendMessage(chatId, caption, { parse_mode: parseMode });
         }
       }
-      await ctx.reply(`✅ Enviado "${msg.id}" a ${config.chatIds.join(", ")}`);
+      await ctx.reply(`✅ Enviado "${base.id}" dia ${day} a ${config.chatIds.join(", ")}`);
     } catch (e) {
       await ctx.reply(`❌ Error: ${e}`);
     }

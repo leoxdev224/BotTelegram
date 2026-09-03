@@ -1,7 +1,9 @@
 import cron from "node-cron";
-import type { Bot } from "grammy";
+import fs from "node:fs";
+import { Bot, InputFile } from "grammy";
 import { config } from "./config.js";
 import { scheduledMessages } from "./messages/templates.js";
+import { calendar } from "./messages/calendar.js";
 
 export function setupScheduler(bot: Bot): void {
   if (config.chatIds.length === 0) {
@@ -13,29 +15,48 @@ export function setupScheduler(bot: Bot): void {
     cron.schedule(
       msg.cron,
       async () => {
+        // Contenido del día del mes (1..31) — si no hay para hoy, usa el base
+        const day = new Date().getDate();
+        const dayContent = calendar[day]?.[msg.id];
+        const caption = dayContent?.caption ?? msg.caption;
+        const fotoRaw = dayContent?.foto ?? msg.foto;
+        const parseMode = dayContent?.parseMode ?? msg.parseMode;
+
+        // Si la foto es un path local y no existe, fallback a la base
+        let foto: string | InputFile | undefined = fotoRaw;
+        if (fotoRaw?.startsWith("assets/")) {
+          if (fs.existsSync(fotoRaw)) {
+            foto = new InputFile(fotoRaw);
+          } else {
+            // aún no subiste la foto del día -> usa la base (picsum) o sin foto
+            foto = msg.foto;
+            if (foto?.startsWith("assets/") && !fs.existsSync(foto)) foto = undefined;
+          }
+        }
+
         try {
           for (const chatId of config.chatIds) {
             try {
-              if (msg.foto) {
+              if (foto) {
                 try {
-                  await bot.api.sendPhoto(chatId, msg.foto, {
-                    caption: msg.caption,
-                    parse_mode: msg.parseMode,
+                  await bot.api.sendPhoto(chatId, foto as string | InputFile, {
+                    caption,
+                    parse_mode: parseMode,
                   });
                 } catch (photoErr) {
-                  console.warn(`[scheduler] sendPhoto falló ${msg.id} -> ${chatId}, fallback a texto`, photoErr);
-                  await bot.api.sendMessage(chatId, `${msg.caption}\n${msg.foto}`, {
-                    parse_mode: msg.parseMode,
+                  console.warn(`[scheduler] sendPhoto falló ${msg.id} dia ${day} -> ${chatId}, fallback a texto`, photoErr);
+                  await bot.api.sendMessage(chatId, `${caption}\n${fotoRaw ?? ""}`, {
+                    parse_mode: parseMode,
                   });
                 }
               } else {
-                await bot.api.sendMessage(chatId, msg.caption, {
-                  parse_mode: msg.parseMode,
+                await bot.api.sendMessage(chatId, caption, {
+                  parse_mode: parseMode,
                 });
               }
-              console.log(`[scheduler] ${msg.id} -> ${chatId} enviado (${msg.cron} ${config.timezone})`);
+              console.log(`[scheduler] ${msg.id} dia ${day} -> ${chatId} enviado (${msg.cron} ${config.timezone})`);
             } catch (inner) {
-              console.error(`[scheduler] error ${msg.id} -> ${chatId}`, inner);
+              console.error(`[scheduler] error ${msg.id} dia ${day} -> ${chatId}`, inner);
             }
           }
         } catch (e) {
@@ -44,7 +65,7 @@ export function setupScheduler(bot: Bot): void {
       },
       { timezone: config.timezone }
     );
-    console.log(`[scheduler] registrado ${msg.id} -> ${msg.cron} (${config.timezone})`);
+    console.log(`[scheduler] registrado ${msg.id} -> ${msg.cron} (${config.timezone}) [calendario 31 dias]`);
   }
 
   // Para testear sin esperar al horario: descomentá esto 30 seg y comentá de nuevo
