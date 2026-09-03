@@ -45,9 +45,7 @@ export function setupScheduler(bot: Bot): void {
                   });
                 } catch (photoErr) {
                   console.warn(`[scheduler] sendPhoto falló ${msg.id} dia ${day} -> ${chatId}, fallback a texto`, photoErr);
-                  await bot.api.sendMessage(chatId, `${caption}\n${fotoRaw ?? ""}`, {
-                    parse_mode: parseMode,
-                  });
+                  await bot.api.sendMessage(chatId, `${caption}\n${fotoRaw ?? ""}`);
                 }
               } else {
                 await bot.api.sendMessage(chatId, caption, {

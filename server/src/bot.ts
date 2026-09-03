@@ -54,7 +54,8 @@ export function createBot(): Bot {
           try {
             await ctx.api.sendPhoto(chatId, foto, { caption, parse_mode: parseMode });
           } catch {
-            await ctx.api.sendMessage(chatId, `${caption}\n${foto}`, { parse_mode: parseMode });
+            // fallback sin Markdown para no romper con "_" del path
+            await ctx.api.sendMessage(chatId, `${caption}\n${foto}`);
           }
         } else {
           await ctx.api.sendMessage(chatId, caption, { parse_mode: parseMode });
@@ -78,7 +79,7 @@ export function createBot(): Bot {
             try {
               await ctx.api.sendPhoto(chatId, msg.foto, { caption: msg.caption, parse_mode: msg.parseMode });
             } catch {
-              await ctx.api.sendMessage(chatId, `${msg.caption}\n${msg.foto}`, { parse_mode: msg.parseMode });
+              await ctx.api.sendMessage(chatId, `${msg.caption}\n${msg.foto}`);
             }
           } else {
             await ctx.api.sendMessage(chatId, msg.caption, { parse_mode: msg.parseMode });
