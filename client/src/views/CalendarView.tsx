@@ -1,25 +1,37 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DayEditor from "../components/DayEditor";
 import type { Calendar } from "../types/calendar";
 
-// Mock inicial — luego se carga de /api/calendar
-function makeMock(): Calendar {
-  const c: Calendar = {};
-  for (let d = 1; d <= 31; d++) {
-    c[d] = {};
-    const ids = ["bono_noche","falta_30_noche","historia_exito","estamos_activos_maniana","resenias_canal","chequear_usuarios","juegos_ganadores","bono_maniana","colage_pagos","fichas_extra","estamos_activos_tarde","bono_tarde","falta_30_tarde"];
-    for (const id of ids) {
-      const dd = String(d).padStart(2,"0");
-      c[d][id] = { caption: `Texto día ${dd} - ${id} (editar)`, foto: `assets/days/${dd}/${id}.jpg`, parseMode: "Markdown" };
-    }
-  }
-  return c;
-}
-
 export default function CalendarView() {
-  const [calendar, setCalendar] = useState<Calendar>(() => makeMock());
+  const [calendar, setCalendar] = useState<Calendar>({});
+  const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<number | null>(null);
   const today = new Date().getDate();
+
+  // Carga del back
+  useEffect(() => {
+    fetch("/api/calendar")
+      .then((r) => r.json())
+      .then((data) => {
+        if (Object.keys(data).length === 0) {
+          // fallback mock si el back aún no tiene datos
+          const c: Calendar = {};
+          for (let d = 1; d <= 31; d++) {
+            c[d] = {};
+            const ids = ["bono_noche","falta_30_noche","historia_exito","estamos_activos_maniana","resenias_canal","chequear_usuarios","juegos_ganadores","bono_maniana","colage_pagos","fichas_extra","estamos_activos_tarde","bono_tarde","falta_30_tarde"];
+            for (const id of ids) {
+              const dd = String(d).padStart(2,"0");
+              c[d][id] = { caption: `Texto día ${dd} - ${id} (editar)`, foto: `assets/days/${dd}/${id}.jpg`, parseMode: "Markdown" };
+            }
+          }
+          setCalendar(c);
+        } else {
+          setCalendar(data);
+        }
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
 
   const handleChange = (id: string, field: "caption" | "foto", value: string) => {
     if (selected === null) return;
@@ -29,13 +41,24 @@ export default function CalendarView() {
     }));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (selected === null) return;
-    // TODO: PUT /api/calendar/:day
-    console.log("guardar dia", selected, calendar[selected]);
-    alert(`Día ${String(selected).padStart(2,"0")} guardado (mock) — conectar al back en /api/calendar/${selected}`);
+    try {
+      const res = await fetch(`/api/calendar/${selected}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(calendar[selected]),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      alert(`Día ${String(selected).padStart(2,"0")} guardado en el back`);
+    } catch (e) {
+      alert(`Error guardando: ${e}`);
+      console.error(e);
+    }
     setSelected(null);
   };
+
+  if (loading) return <div style={{ padding: 40, textAlign: "center", color: "#70777b" }}>Cargando calendario...</div>;
 
   return (
     <div style={{ padding: 24, maxWidth: 1200, margin: "0 auto", background: "#e6ebee", minHeight: "100vh" }}>

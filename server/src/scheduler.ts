@@ -3,7 +3,20 @@ import fs from "node:fs";
 import { Bot, InputFile } from "grammy";
 import { config } from "./config.js";
 import { scheduledMessages } from "./messages/templates.js";
-import { calendar } from "./messages/calendar.js";
+import { calendar as staticCalendar } from "./messages/calendar.js";
+import path from "node:path";
+
+function getCalendar(): Record<number, Record<string, any>> {
+  const dataPath = path.resolve("server/data/calendar.json");
+  if (fs.existsSync(dataPath)) {
+    try {
+      return JSON.parse(fs.readFileSync(dataPath, "utf-8"));
+    } catch {
+      return staticCalendar as any;
+    }
+  }
+  return staticCalendar as any;
+}
 
 export function setupScheduler(bot: Bot): void {
   if (config.chatIds.length === 0) {
@@ -17,6 +30,7 @@ export function setupScheduler(bot: Bot): void {
       async () => {
         // Contenido del día del mes (1..31) — si no hay para hoy, usa el base
         const day = new Date().getDate();
+        const calendar = getCalendar();
         const dayContent = calendar[day]?.[msg.id];
         const caption = dayContent?.caption ?? msg.caption;
         const fotoRaw = dayContent?.foto ?? msg.foto;

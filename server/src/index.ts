@@ -1,9 +1,13 @@
 import { validateConfig } from "./config.js";
 import { createBot } from "./bot.js";
 import { setupScheduler } from "./scheduler.js";
+import { startApi } from "./server.js";
 
 async function main() {
   validateConfig();
+
+  // API para el front (CalendarView)
+  startApi();
 
   const bot = createBot();
   setupScheduler(bot);
