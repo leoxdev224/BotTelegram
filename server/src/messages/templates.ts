@@ -56,27 +56,6 @@ export const scheduledMessages: ScheduledMessage[] = [
     parseMode: "Markdown",
   },
   {
-    id: "resenias_canal",
-    cron: "30 8 * * *",
-    caption: `⭐ *¡Subimos reseñas al canal!* ⭐\nMínimo 2 reseñas nuevas ya disponibles.`,
-    foto: "https://picsum.photos/id/241/800/600",
-    parseMode: "Markdown",
-  },
-  {
-    id: "chequear_usuarios",
-    cron: "30 9 * * *",
-    caption: `👥 *Chequeo de usuarios nuevos* 👥\nRevisando altas — ¡bienvenidos a los nuevos!`,
-    foto: "https://picsum.photos/id/242/800/600",
-    parseMode: "Markdown",
-  },
-  {
-    id: "chequear_usuarios",
-    cron: "21 12 * * *",
-    caption: `👥 *Chequeo de usuarios nuevos* 👥\nRevisando altas — ¡bienvenidos a los nuevos!`,
-    foto: "https://picsum.photos/id/242/800/600",
-    parseMode: "Markdown",
-  },
-  {
     id: "juegos_ganadores",
     cron: "30 10 * * *",
     caption: `🎰 *JUEGOS GANADORES DEL DÍA (ayer)* 🎰\n¡Estos fueron los que más pagaron!`,

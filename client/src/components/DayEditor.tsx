@@ -14,7 +14,7 @@ export default function DayEditor({ day, data, onChange, onClose, onSave }: Prop
     <div style={overlay}>
       <div style={modal}>
         <div style={header}>
-          <h2>Día {dd} — 13 mensajes</h2>
+          <h2>Día {dd} — 11 mensajes</h2>
           <button onClick={onClose} style={closeBtn}>✕</button>
         </div>
         <div style={grid}>
