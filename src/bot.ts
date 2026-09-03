@@ -37,49 +37,50 @@ export function createBot(): Bot {
     await ctx.reply(`chat id: ${ctx.chat?.id}\ntype: ${ctx.chat?.type}`);
   });
 
-  // /test -> envía un mensaje de prueba a la comunidad (solo vos)
+  // /test -> envía un mensaje de prueba a las comunidades (solo vos)
   bot.command("test", async (ctx) => {
-    if (!config.chatId) return ctx.reply("CHAT_ID vacío en .env");
+    if (config.chatIds.length === 0) return ctx.reply("CHAT_IDS vacío en .env");
     try {
       const { scheduledMessages } = await import("./messages/templates.js");
       const msg = scheduledMessages[0]; // bono_noche
-      if (msg.foto) {
-        try {
-          await ctx.api.sendPhoto(config.chatId, msg.foto, {
-            caption: msg.caption,
-            parse_mode: msg.parseMode,
-          });
-        } catch {
-          await ctx.api.sendMessage(config.chatId, `${msg.caption}\n${msg.foto}`, { parse_mode: msg.parseMode });
+      for (const chatId of config.chatIds) {
+        if (msg.foto) {
+          try {
+            await ctx.api.sendPhoto(chatId, msg.foto, { caption: msg.caption, parse_mode: msg.parseMode });
+          } catch {
+            await ctx.api.sendMessage(chatId, `${msg.caption}\n${msg.foto}`, { parse_mode: msg.parseMode });
+          }
+        } else {
+          await ctx.api.sendMessage(chatId, msg.caption, { parse_mode: msg.parseMode });
         }
-      } else {
-        await ctx.api.sendMessage(config.chatId, msg.caption, { parse_mode: msg.parseMode });
       }
-      await ctx.reply(`✅ Enviado "${msg.id}" a ${config.chatId}`);
+      await ctx.reply(`✅ Enviado "${msg.id}" a ${config.chatIds.join(", ")}`);
     } catch (e) {
       await ctx.reply(`❌ Error: ${e}`);
     }
   });
 
-  // /testall -> envía los 13 mensajes con 2s de pausa (solo para verificar)
+  // /testall -> envía los 13 mensajes con 2s de pausa a todos los chats
   bot.command("testall", async (ctx) => {
-    if (!config.chatId) return ctx.reply("CHAT_ID vacío");
+    if (config.chatIds.length === 0) return ctx.reply("CHAT_IDS vacío");
     const { scheduledMessages } = await import("./messages/templates.js");
-    await ctx.reply(`Enviando ${scheduledMessages.length} mensajes a ${config.chatId}...`);
+    await ctx.reply(`Enviando ${scheduledMessages.length} mensajes a ${config.chatIds.join(", ")}...`);
     for (const msg of scheduledMessages) {
-      try {
-        if (msg.foto) {
-          try {
-            await ctx.api.sendPhoto(config.chatId, msg.foto, { caption: msg.caption, parse_mode: msg.parseMode });
-          } catch {
-            await ctx.api.sendMessage(config.chatId, `${msg.caption}\n${msg.foto}`, { parse_mode: msg.parseMode });
+      for (const chatId of config.chatIds) {
+        try {
+          if (msg.foto) {
+            try {
+              await ctx.api.sendPhoto(chatId, msg.foto, { caption: msg.caption, parse_mode: msg.parseMode });
+            } catch {
+              await ctx.api.sendMessage(chatId, `${msg.caption}\n${msg.foto}`, { parse_mode: msg.parseMode });
+            }
+          } else {
+            await ctx.api.sendMessage(chatId, msg.caption, { parse_mode: msg.parseMode });
           }
-        } else {
-          await ctx.api.sendMessage(config.chatId, msg.caption, { parse_mode: msg.parseMode });
+          await new Promise((r) => setTimeout(r, 2000));
+        } catch (e) {
+          console.error(`error testall ${msg.id} -> ${chatId}`, e);
         }
-        await new Promise((r) => setTimeout(r, 2000));
-      } catch (e) {
-        console.error(`error testall ${msg.id}`, e);
       }
     }
     await ctx.reply("✅ testall terminado");

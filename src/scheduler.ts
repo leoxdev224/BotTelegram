@@ -4,8 +4,8 @@ import { config } from "./config.js";
 import { scheduledMessages } from "./messages/templates.js";
 
 export function setupScheduler(bot: Bot): void {
-  if (!config.chatId) {
-    console.log("[scheduler] CHAT_ID vacío — mensajes automáticos desactivados (solo comandos)");
+  if (config.chatIds.length === 0) {
+    console.log("[scheduler] CHAT_IDS vacío — mensajes automáticos desactivados (solo comandos)");
     return;
   }
 
@@ -14,24 +14,30 @@ export function setupScheduler(bot: Bot): void {
       msg.cron,
       async () => {
         try {
-          if (msg.foto) {
+          for (const chatId of config.chatIds) {
             try {
-              await bot.api.sendPhoto(config.chatId, msg.foto, {
-                caption: msg.caption,
-                parse_mode: msg.parseMode,
-              });
-            } catch (photoErr) {
-              console.warn(`[scheduler] sendPhoto falló ${msg.id}, fallback a texto`, photoErr);
-              await bot.api.sendMessage(config.chatId, `${msg.caption}\n${msg.foto}`, {
-                parse_mode: msg.parseMode,
-              });
+              if (msg.foto) {
+                try {
+                  await bot.api.sendPhoto(chatId, msg.foto, {
+                    caption: msg.caption,
+                    parse_mode: msg.parseMode,
+                  });
+                } catch (photoErr) {
+                  console.warn(`[scheduler] sendPhoto falló ${msg.id} -> ${chatId}, fallback a texto`, photoErr);
+                  await bot.api.sendMessage(chatId, `${msg.caption}\n${msg.foto}`, {
+                    parse_mode: msg.parseMode,
+                  });
+                }
+              } else {
+                await bot.api.sendMessage(chatId, msg.caption, {
+                  parse_mode: msg.parseMode,
+                });
+              }
+              console.log(`[scheduler] ${msg.id} -> ${chatId} enviado (${msg.cron} ${config.timezone})`);
+            } catch (inner) {
+              console.error(`[scheduler] error ${msg.id} -> ${chatId}`, inner);
             }
-          } else {
-            await bot.api.sendMessage(config.chatId, msg.caption, {
-              parse_mode: msg.parseMode,
-            });
           }
-          console.log(`[scheduler] ${msg.id} enviado (${msg.cron} ${config.timezone})`);
         } catch (e) {
           console.error(`[scheduler] error ${msg.id}`, e);
         }
