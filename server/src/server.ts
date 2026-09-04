@@ -4,19 +4,38 @@ import multer from "multer";
 import path from "node:path";
 import fs from "node:fs";
 import calendarRouter from "./routes/calendar.js";
+import authRouter from "./routes/auth.js";
+import { auth } from "./middleware/auth.js";
 
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 
-// API calendario
-app.use("/api/calendar", calendarRouter);
+// Auth (sin token)
+app.use("/api/auth", authRouter);
 
-// Upload de fotos -> server/assets/days/DD/
+// API calendario (protegida)
+app.use("/api/calendar", auth, calendarRouter);
+
+// Upload de fotos -> assets/days/DD/ (soporta cwd en root o en server/)
+function resolveAssetDir(day: string): string {
+  const dd = String(day).padStart(2, "0");
+  const candidates = [
+    path.resolve(`server/src/assets/days/${dd}`),
+    path.resolve(`src/assets/days/${dd}`),
+    path.resolve(process.cwd(), `src/assets/days/${dd}`),
+    path.resolve(process.cwd(), `server/src/assets/days/${dd}`),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(path.dirname(p)) || p.includes("server/src/assets")) return p;
+  }
+  return candidates[0];
+}
+
 const storage = multer.diskStorage({
   destination: (req, _file, cb) => {
     const day = (req.params as any).day ?? req.body.day ?? "00";
-    const dir = path.resolve(`server/src/assets/days/${String(day).padStart(2, "0")}`);
+    const dir = resolveAssetDir(day);
     fs.mkdirSync(dir, { recursive: true });
     cb(null, dir);
   },
@@ -26,7 +45,7 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-app.post("/api/upload/:day", upload.single("foto"), (req, res) => {
+app.post("/api/upload/:day", auth, upload.single("foto"), (req, res) => {
   if (!req.file) return res.status(400).json({ error: "no file" });
   const day = String(req.params.day).padStart(2, "0");
   const rel = `assets/days/${day}/${req.file.originalname}`;
@@ -34,7 +53,18 @@ app.post("/api/upload/:day", upload.single("foto"), (req, res) => {
 });
 
 // Servir assets
-app.use("/assets", express.static(path.resolve("server/src/assets")));
+const assetCandidates = [
+  path.resolve("server/src/assets"),
+  path.resolve("src/assets"),
+  path.resolve(process.cwd(), "src/assets"),
+  path.resolve(process.cwd(), "server/src/assets"),
+];
+for (const p of assetCandidates) {
+  if (fs.existsSync(p)) {
+    app.use("/assets", express.static(p));
+    break;
+  }
+}
 
 // Health
 app.get("/api/health", (_req, res) => res.json({ ok: true }));

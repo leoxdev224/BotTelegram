@@ -10,8 +10,12 @@ export default function CalendarView() {
 
   // Carga del back
   useEffect(() => {
-    fetch("/api/calendar")
-      .then((r) => r.json())
+    const token = localStorage.getItem("token");
+    fetch("/api/calendar", { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => {
+        if (r.status === 401) throw new Error("no autorizado");
+        return r.json();
+      })
       .then((data) => {
         if (Object.keys(data).length === 0) {
           // fallback mock si el back aún no tiene datos
@@ -44,9 +48,10 @@ export default function CalendarView() {
   const handleSave = async () => {
     if (selected === null) return;
     try {
+      const token = localStorage.getItem("token");
       const res = await fetch(`/api/calendar/${selected}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(calendar[selected]),
       });
       if (!res.ok) throw new Error(await res.text());
