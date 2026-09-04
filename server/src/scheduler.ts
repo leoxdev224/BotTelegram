@@ -7,12 +7,19 @@ import { calendar as staticCalendar } from "./messages/calendar.js";
 import path from "node:path";
 
 function getCalendar(): Record<number, Record<string, any>> {
-  const dataPath = path.resolve("server/data/calendar.json");
-  if (fs.existsSync(dataPath)) {
-    try {
-      return JSON.parse(fs.readFileSync(dataPath, "utf-8"));
-    } catch {
-      return staticCalendar as any;
+  const candidates = [
+    path.resolve("server/data/calendar.json"),
+    path.resolve("data/calendar.json"),
+    path.resolve(process.cwd(), "data/calendar.json"),
+    path.resolve(process.cwd(), "server/data/calendar.json"),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) {
+      try {
+        return JSON.parse(fs.readFileSync(p, "utf-8"));
+      } catch {
+        return staticCalendar as any;
+      }
     }
   }
   return staticCalendar as any;

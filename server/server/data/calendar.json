@@ -1,7 +1,7 @@
 {
   "1": {
     "bono_noche": {
-      "caption": "🌙 *BONO NOCHE 100% - DIA 01* 🌙\nTexto del dia 01 (reemplazar)",
+      "caption": "🌙 *BONO NOCHE 100% - DIA 01* 🌙\nTexto de prueba citywin 🤩🤩",
       "foto": "assets/days/01/bono_noche.jpg",
       "parseMode": "Markdown"
     },
@@ -190,7 +190,7 @@
       "parseMode": "Markdown"
     },
     "bono_tarde": {
-      "caption": "🌇 *BONO TARDE DIA 03* 🌇\nTexto dia 03",
+      "caption": "🌇 *BONO TARDE DIA 03* 🌇\nVamos que se puede. a apostar la jubilacion de la abuela 🤩🤩😎",
       "foto": "assets/days/03/bono_tarde.jpg",
       "parseMode": "Markdown"
     },

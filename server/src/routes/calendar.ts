@@ -4,13 +4,29 @@ import path from "node:path";
 import { calendar as staticCalendar } from "../messages/calendar.js";
 
 const router = Router();
-const DATA_PATH = path.resolve("server/data/calendar.json");
+
+function getDataPath(): string {
+  const candidates = [
+    path.resolve("server/data/calendar.json"),
+    path.resolve("data/calendar.json"),
+    path.resolve(process.cwd(), "data/calendar.json"),
+    path.resolve(process.cwd(), "server/data/calendar.json"),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return p;
+    // también si el directorio existe, usamos ese candidato
+    if (fs.existsSync(path.dirname(p))) return p;
+  }
+  return candidates[0];
+}
+const DATA_PATH = getDataPath();
 
 // Carga inicial desde calendar.ts si no existe JSON
 function loadCalendar(): Record<string, any> {
-  if (fs.existsSync(DATA_PATH)) {
+  const p = getDataPath();
+  if (fs.existsSync(p)) {
     try {
-      return JSON.parse(fs.readFileSync(DATA_PATH, "utf-8"));
+      return JSON.parse(fs.readFileSync(p, "utf-8"));
     } catch {
       return staticCalendar as any;
     }
@@ -19,8 +35,9 @@ function loadCalendar(): Record<string, any> {
 }
 
 function saveCalendar(data: any) {
-  fs.mkdirSync(path.dirname(DATA_PATH), { recursive: true });
-  fs.writeFileSync(DATA_PATH, JSON.stringify(data, null, 2));
+  const p = getDataPath();
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, JSON.stringify(data, null, 2));
 }
 
 // GET /api/calendar -> todo
