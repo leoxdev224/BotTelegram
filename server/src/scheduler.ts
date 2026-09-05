@@ -44,14 +44,34 @@ export function setupScheduler(bot: Bot): void {
         const parseMode = dayContent?.parseMode ?? msg.parseMode;
 
         // Si la foto es un path local y no existe, fallback a la base
+        function resolveFoto(p: string): string | undefined {
+          const cands = [
+            p,
+            path.resolve(p),
+            path.resolve("server", p),
+            path.resolve("server/src", p.replace("assets/", "assets/")),
+            path.resolve("src", p.replace("assets/", "assets/")),
+            path.resolve(process.cwd(), p),
+            path.resolve(process.cwd(), "server", p),
+            path.resolve(process.cwd(), "server/src", p.replace("assets/", "assets/")),
+          ];
+          // además probar server/src/assets directamente
+          const extra = path.resolve("server/src/assets", p.replace("assets/", ""));
+          cands.push(extra);
+          for (const c of cands) if (fs.existsSync(c)) return c;
+          return undefined;
+        }
         let foto: string | InputFile | undefined = fotoRaw;
         if (fotoRaw?.startsWith("assets/")) {
-          if (fs.existsSync(fotoRaw)) {
-            foto = new InputFile(fotoRaw);
+          const resolved = resolveFoto(fotoRaw);
+          if (resolved) {
+            foto = new InputFile(resolved);
           } else {
-            // aún no subiste la foto del día -> usa la base (picsum) o sin foto
             foto = msg.foto;
-            if (foto?.startsWith("assets/") && !fs.existsSync(foto)) foto = undefined;
+            if (foto?.startsWith("assets/")) {
+              const r2 = resolveFoto(foto);
+              foto = r2 ? new InputFile(r2) : undefined;
+            }
           }
         }
 
