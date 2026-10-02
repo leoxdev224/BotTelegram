@@ -69,6 +69,31 @@ for (const p of assetCandidates) {
 // Health
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 
+// En producción, el mismo proceso sirve el panel compilado de React. Esto
+// permite mantener bot, API y panel activos con una sola aplicación de PM2.
+const clientCandidates = [
+  path.resolve("client/dist"),
+  path.resolve(process.cwd(), "client/dist"),
+  path.resolve(__dirname, "../../client/dist"),
+];
+const clientDist = clientCandidates.find((candidate) =>
+  fs.existsSync(path.join(candidate, "index.html"))
+);
+
+if (clientDist) {
+  app.use(express.static(clientDist));
+  app.use((req, res, next) => {
+    if (
+      req.method !== "GET" ||
+      req.path.startsWith("/api/") ||
+      req.path.startsWith("/assets/")
+    ) {
+      return next();
+    }
+    return res.sendFile(path.join(clientDist, "index.html"));
+  });
+}
+
 export function startApi(port = Number(process.env.PORT ?? 3001)) {
   app.listen(port, () => console.log(`[api] http://localhost:${port}`));
   return app;

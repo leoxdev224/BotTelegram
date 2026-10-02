@@ -123,9 +123,69 @@ Si `CHAT_IDS` vacío, solo comandos. Para test sin esperar, usar `/test`.
 - `POST /api/upload/:day` — `multipart foto`
 - `GET /api/health`
 
-## Deploy
+## Deploy en la VPS con PM2
 
-Bot y API deben quedar 24/7 (VPS, Railway, Render). `server` corre bot polling + Express. No subir `server/.env`.
+El bot, la API y el panel web se ejecutan juntos en un único proceso. Desde
+PowerShell en la VPS:
+
+```powershell
+git clone https://github.com/dalfon224-spec/BotTelegram.git
+Set-Location BotTelegram
+npm ci
+Copy-Item server\.env.example server\.env
+notepad server\.env
+npm run build
+pm2 start ecosystem.config.cjs
+pm2 save
+pm2 logs bot-telegram --lines 100
+```
+
+El panel queda disponible en `http://IP-DE-LA-VPS:3001/`. El puerto TCP 3001
+debe estar habilitado en el firewall de la VPS si el panel se abrirá directamente
+desde Internet.
+
+Para actualizar una instalación existente:
+
+```powershell
+Set-Location C:\ruta\a\BotTelegram
+pm2 stop bot-telegram
+git pull origin main
+npm ci
+npm run build
+pm2 restart bot-telegram --update-env
+pm2 save
+pm2 logs bot-telegram --lines 100
+```
+
+`server/.env` está ignorado por Git y no se reemplaza al actualizar. Los cambios
+del calendario y las fotos se guardan dentro de `server/data` y
+`server/src/assets`.
+
+### Conectar el bot al chat de Telegram
+
+1. Agregar el bot creado con `@BotFather` al grupo o canal y darle permiso para
+   publicar mensajes.
+2. En un grupo, enviar `/id` y copiar el número que responde el bot. En un canal,
+   usar el ID numérico `-100...`.
+3. Guardar el destino en `server/.env`:
+
+```env
+BOT_TOKEN=token_entregado_por_BotFather
+CHAT_IDS=-1001234567890
+TZ=America/Argentina/Buenos_Aires
+JWT_SECRET=un_secreto_largo_y_aleatorio
+```
+
+4. Reiniciar y probar:
+
+```powershell
+pm2 restart bot-telegram --update-env
+pm2 logs bot-telegram --lines 100
+```
+
+Luego enviar `/test` al bot. Antes de iniciar el proceso, detener cualquier
+otra copia local del mismo bot: Telegram permite una sola sesión de polling por
+token.
 
 ## Licencia
 

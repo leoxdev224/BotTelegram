@@ -10,3 +10,6 @@ server/node_modules/
 server/dist/
 client/node_modules/
 client/dist/
+# datos de ejecución generados por el panel
+server/data/calendar.json
+server/server/server/

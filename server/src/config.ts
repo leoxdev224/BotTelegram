@@ -1,4 +1,9 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+import path from "node:path";
+
+// Carga siempre el .env de server/, independientemente del directorio desde
+// donde PM2 inicie el proceso.
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
 export const config = {
   botToken: process.env.BOT_TOKEN ?? "",

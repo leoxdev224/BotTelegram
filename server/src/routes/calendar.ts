@@ -7,22 +7,44 @@ const router = Router();
 
 function getDataPath(): string {
   const candidates = [
+    path.resolve("server/server/data/calendar.json"),
+    path.resolve(process.cwd(), "server/server/data/calendar.json"),
     path.resolve("server/data/calendar.json"),
+    path.resolve(process.cwd(), "server/data/calendar.json"),
     path.resolve("data/calendar.json"),
     path.resolve(process.cwd(), "data/calendar.json"),
-    path.resolve(process.cwd(), "server/data/calendar.json"),
   ];
   for (const p of candidates) {
     if (fs.existsSync(p)) return p;
-    // también si el directorio existe, usamos ese candidato
     if (fs.existsSync(path.dirname(p))) return p;
   }
   return candidates[0];
 }
-const DATA_PATH = getDataPath();
 
-// Carga inicial desde calendar.ts si no existe JSON
+function getAllDataPaths(): string[] {
+  return [
+    path.resolve("server/data/calendar.json"),
+    path.resolve("server/server/data/calendar.json"),
+    path.resolve(process.cwd(), "server/data/calendar.json"),
+    path.resolve(process.cwd(), "server/server/data/calendar.json"),
+  ];
+}
+
+// Carga inicial desde calendar.ts si no existe JSON - elige el más reciente si hay dos
 function loadCalendar(): Record<string, any> {
+  const paths = getAllDataPaths().filter((p) => fs.existsSync(p));
+  let best: any = null;
+  let bestMtime = 0;
+  for (const p of paths) {
+    try {
+      const mtime = fs.statSync(p).mtimeMs;
+      if (mtime > bestMtime) {
+        bestMtime = mtime;
+        best = JSON.parse(fs.readFileSync(p, "utf-8"));
+      }
+    } catch {}
+  }
+  if (best) return best;
   const p = getDataPath();
   if (fs.existsSync(p)) {
     try {
@@ -35,9 +57,13 @@ function loadCalendar(): Record<string, any> {
 }
 
 function saveCalendar(data: any) {
-  const p = getDataPath();
-  fs.mkdirSync(path.dirname(p), { recursive: true });
-  fs.writeFileSync(p, JSON.stringify(data, null, 2));
+  const json = JSON.stringify(data, null, 2);
+  for (const p of getAllDataPaths()) {
+    try {
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, json);
+    } catch {}
+  }
 }
 
 // GET /api/calendar -> todo

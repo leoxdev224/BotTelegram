@@ -7,22 +7,33 @@ import { calendar as staticCalendar } from "./messages/calendar.js";
 import path from "node:path";
 
 function getCalendar(): Record<number, Record<string, any>> {
+  // Prioriza server/server/data (donde realmente escribe el panel cuando cwd=server) y luego server/data
   const candidates = [
+    path.resolve(process.cwd(), "server/server/data/calendar.json"),
+    path.resolve("server/server/data/calendar.json"),
     path.resolve("server/data/calendar.json"),
+    path.resolve(process.cwd(), "server/data/calendar.json"),
     path.resolve("data/calendar.json"),
     path.resolve(process.cwd(), "data/calendar.json"),
-    path.resolve(process.cwd(), "server/data/calendar.json"),
+    path.resolve(path.resolve("server/src/assets"), "../../data/calendar.json"),
   ];
+  // Si hay dos JSON distintos, prefiere el más reciente
+  let best: any = null;
+  let bestMtime = 0;
   for (const p of candidates) {
     if (fs.existsSync(p)) {
       try {
-        return JSON.parse(fs.readFileSync(p, "utf-8"));
+        const mtime = fs.statSync(p).mtimeMs;
+        if (mtime > bestMtime) {
+          bestMtime = mtime;
+          best = JSON.parse(fs.readFileSync(p, "utf-8"));
+        }
       } catch {
         return staticCalendar as any;
       }
     }
   }
-  return staticCalendar as any;
+  return best ?? (staticCalendar as any);
 }
 
 export function setupScheduler(bot: Bot): void {
@@ -45,19 +56,23 @@ export function setupScheduler(bot: Bot): void {
 
         // Si la foto es un path local y no existe, fallback a la base
         function resolveFoto(p: string): string | undefined {
+          if (!p || p.startsWith("http")) return p;
+          const rel = p.replace(/^\//, "");
           const cands = [
             p,
-            path.resolve(p),
-            path.resolve("server", p),
-            path.resolve("server/src", p.replace("assets/", "assets/")),
-            path.resolve("src", p.replace("assets/", "assets/")),
-            path.resolve(process.cwd(), p),
-            path.resolve(process.cwd(), "server", p),
-            path.resolve(process.cwd(), "server/src", p.replace("assets/", "assets/")),
+            path.resolve(rel),
+            path.resolve(process.cwd(), rel),
+            path.resolve(process.cwd(), "server", rel),
+            path.resolve(process.cwd(), "server/src", rel),
+            path.resolve("server/src", rel),
+            path.resolve("server", rel),
+            path.resolve("src", rel),
+            path.resolve("server/src/assets", rel.replace("assets/", "")),
+            path.resolve(process.cwd(), "server/src/assets", rel.replace("assets/", "")),
+            path.resolve(process.cwd(), "server/server/src/assets", rel.replace("assets/", "")),
+            path.resolve(__dirname, "../assets", rel.replace("assets/", "")),
+            path.resolve(__dirname, "../../src/assets", rel.replace("assets/", "")),
           ];
-          // además probar server/src/assets directamente
-          const extra = path.resolve("server/src/assets", p.replace("assets/", ""));
-          cands.push(extra);
           for (const c of cands) if (fs.existsSync(c)) return c;
           return undefined;
         }
@@ -86,7 +101,7 @@ export function setupScheduler(bot: Bot): void {
                   });
                 } catch (photoErr) {
                   console.warn(`[scheduler] sendPhoto falló ${msg.id} dia ${day} -> ${chatId}, fallback a texto`, photoErr);
-                  await bot.api.sendMessage(chatId, `${caption}\n${fotoRaw ?? ""}`);
+                  await bot.api.sendMessage(chatId, caption, { parse_mode: parseMode });
                 }
               } else {
                 await bot.api.sendMessage(chatId, caption, {
