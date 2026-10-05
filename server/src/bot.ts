@@ -119,7 +119,7 @@ export function createBot(): Bot {
     }
   });
 
-  // /testall -> envía los 11 mensajes del DÍA DE HOY (calendar[day] fallback a templates)
+  // /testall -> envía todos los mensajes automáticos activos del DÍA DE HOY
   bot.command("testall", async (ctx) => {
     if (config.chatIds.length === 0) return ctx.reply("CHAT_IDS vacío");
     const { scheduledMessages } = await import("./messages/templates.js");

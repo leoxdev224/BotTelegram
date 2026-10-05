@@ -40,13 +40,6 @@ export const scheduledMessages: ScheduledMessage[] = [
     parseMode: "Markdown",
   },
   {
-    id: "historia_exito",
-    cron: "0 3 * * *",
-    caption: `🏆 *HISTORIA DE ÉXITO* 🏆\n¡Mirá este retiro! Vos podés ser el próximo.`,
-    foto: "assets/days/01/historia_exito.jpg",
-    parseMode: "Markdown",
-  },
-  {
     id: "estamos_activos_maniana",
     cron: "0 7 * * *",
     caption: `🟢 *¡ESTAMOS ACTIVOS!* 🟢\nYa estamos online para atenderte.`,
@@ -54,24 +47,10 @@ export const scheduledMessages: ScheduledMessage[] = [
     parseMode: "Markdown",
   },
   {
-    id: "juegos_ganadores",
-    cron: "30 10 * * *",
-    caption: `🎰 *JUEGOS GANADORES DEL DÍA (ayer)* 🎰\n¡Estos fueron los que más pagaron!`,
-    foto: "assets/days/01/juegos_ganadores.jpg",
-    parseMode: "Markdown",
-  },
-  {
     id: "bono_maniana",
     cron: "0 12 * * *",
     caption: `☀️ *BONO MAÑANA 100%* ☀️\n¡Bono disponible! Pedilo ahora.`,
     foto: "assets/days/01/bono_maniana.jpg",
-    parseMode: "Markdown",
-  },
-  {
-    id: "colage_pagos",
-    cron: "0 14 * * *",
-    caption: `💸 *COLAGE DE PAGOS* 💸\nComprobantes reales de nuestros jugadores.`,
-    foto: "assets/days/01/colage_pagos.jpg",
     parseMode: "Markdown",
   },
   {
