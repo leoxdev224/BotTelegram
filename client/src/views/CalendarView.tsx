@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import DayEditor from "../components/DayEditor";
-import type { Calendar } from "../types/calendar";
+import { MESSAGE_IDS, type Calendar } from "../types/calendar";
 
 export default function CalendarView() {
   const [calendar, setCalendar] = useState<Calendar>({});
@@ -22,8 +22,7 @@ export default function CalendarView() {
           const c: Calendar = {};
           for (let d = 1; d <= 31; d++) {
             c[d] = {};
-            const ids = ["bono_noche","falta_30_noche","estamos_activos_maniana","bono_maniana","fichas_extra","estamos_activos_tarde","bono_tarde","falta_30_tarde"];
-            for (const id of ids) {
+            for (const id of MESSAGE_IDS) {
               const dd = String(d).padStart(2,"0");
               c[d][id] = { caption: `Texto día ${dd} - ${id} (editar)`, foto: `assets/days/${dd}/${id}.jpg`, parseMode: "Markdown" };
             }
@@ -71,7 +70,7 @@ export default function CalendarView() {
         <img src="/paper-plane.svg" alt="Telegram" width={36} height={36} style={{ flexShrink: 0 }} />
         <h1 style={{ fontSize: 28, fontWeight: 800, color: "#0088cc", margin: 0 }}>Calendario 31 días — Bot Telegram</h1>
       </div>
-      <p style={{ color: "#4a5760" }}>Hoy es día {String(today).padStart(2,"0")} — clic en un día para editar sus 8 mensajes. Se guarda en el back y el scheduler lo usa automáticamente.</p>
+      <p style={{ color: "#4a5760" }}>Hoy es día {String(today).padStart(2,"0")} — clic en un día para editar sus {MESSAGE_IDS.length} mensajes de bono 100%. Se guarda en el back y el scheduler lo usa automáticamente.</p>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 12, marginTop: 20 }}>
         {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => {
@@ -94,7 +93,7 @@ export default function CalendarView() {
               }}
             >
               <div style={{ fontSize: 22, fontWeight: 800 }}>{dd}</div>
-              <div style={{ fontSize: 11, opacity: isToday ? 0.9 : 0.6 }}>{hasContent ? "8 mensajes" : "vacío"} {isToday ? "• HOY" : ""}</div>
+              <div style={{ fontSize: 11, opacity: isToday ? 0.9 : 0.6 }}>{hasContent ? `${MESSAGE_IDS.length} mensajes` : "vacío"} {isToday ? "• HOY" : ""}</div>
             </button>
           );
         })}

@@ -17,9 +17,9 @@ BotTelegram/
       index.ts            # inicia API + bot
       bot.ts              # comandos /start, /ayuda, /id, /test, /testall
       config.ts           # BOT_TOKEN, CHAT_IDS, TZ
-      scheduler.ts        # cron 8 horarios, lee calendar por día del mes
+      scheduler.ts        # cron 3 horarios, lee calendar por día del mes
       messages/
-        templates.ts      # 8 horarios activos (cron + caption + foto)
+        templates.ts      # 3 bonos del 100% activos (cron + caption + foto)
         calendar.ts       # contenido diario (caption/foto por día)
       assets/days/01..31/ # fotos por día (opcional, fallback a base)
       routes/calendar.ts  # API REST
@@ -29,7 +29,7 @@ BotTelegram/
   client/                 # panel
     src/
       views/CalendarView.tsx   # grilla 31 días
-      components/DayEditor.tsx # editor 8 mensajes del día
+      components/DayEditor.tsx # editor 3 mensajes del día
       types/calendar.ts
     vite.config.ts        # proxy /api -> localhost:3001
 ```
@@ -92,11 +92,11 @@ cd client; npm run build
 - `/start`, `/ayuda`, `/info`, `/reglas` — usuario
 - `/id`, `/chatid` — dentro del grupo devuelve su ID
 - `/test` — envía el `bono_noche` del día de hoy a todos los CHAT_IDS
-- `/testall` — envía los 8 mensajes automáticos activos a todos los CHAT_IDS
+- `/testall` — envía los 3 bonos del 100% activos a todos los CHAT_IDS
 
 ## Calendario 31 días
 
-- `server/src/messages/templates.ts` — 8 horarios fijos (`cron` + base)
+- `server/src/messages/templates.ts` — 3 horarios fijos (`cron` + base)
 - `server/src/messages/calendar.ts` — 31 entradas, cada día sobrescribe caption/foto
 - `scheduler.ts` hace `new Date().getDate()` y manda `calendar[dia][id]` o fallback a base
 - Fotos: URL `https://...` o path local `assets/days/03/bono_noche.jpg` (usa `InputFile` si existe, sino fallback)
@@ -109,8 +109,8 @@ cd client; npm run build
 | Cron | Mensaje |
 |---|---|
 | 0 1 * * * | BONO NOCHE |
-| 30 2 * * * | FALTAN 30 MIN |
-| ... | ... (8 total) |
+| 0 12 * * * | BONO MAÑANA 100% |
+| 0 20 * * * | BONO TARDE 100% |
 
 Si `CHAT_IDS` vacío, solo comandos. Para test sin esperar, usar `/test`.
 

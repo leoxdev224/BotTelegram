@@ -72,7 +72,7 @@ export default function DayEditor({ day, data, onChange, onClose, onSave }: Prop
     <div style={overlay}>
       <div style={modal}>
         <div style={header}>
-          <h2>Día {dd} — 8 mensajes</h2>
+          <h2>Día {dd} — {MESSAGE_IDS.length} mensajes</h2>
           <button onClick={onClose} style={closeBtn}>✕</button>
         </div>
         <p style={{ color: "#aab8c2", fontSize: 12, margin: "0 0 12px 0" }}>Tip cajeros: arrastrá una imagen, pegá con Ctrl+V o hacé clic en “Subir” sobre la tarjeta. Se guardará como <code>assets/days/{dd}/ID.jpg</code> y luego pulsá “Guardar día”.</p>

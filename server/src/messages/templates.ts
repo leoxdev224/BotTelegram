@@ -33,20 +33,6 @@ export const scheduledMessages: ScheduledMessage[] = [
     parseMode: "Markdown",
   },
   {
-    id: "falta_30_noche",
-    cron: "30 2 * * *",
-    caption: `⏰ *¡FALTAN 30 MIN PARA QUE ACABA EL BONO!* ⏰\nNo te quedes afuera.`,
-    foto: "assets/days/01/falta_30_noche.jpg",
-    parseMode: "Markdown",
-  },
-  {
-    id: "estamos_activos_maniana",
-    cron: "0 7 * * *",
-    caption: `🟢 *¡ESTAMOS ACTIVOS!* 🟢\nYa estamos online para atenderte.`,
-    foto: "assets/days/01/estamos_activos_maniana.jpg",
-    parseMode: "Markdown",
-  },
-  {
     id: "bono_maniana",
     cron: "0 12 * * *",
     caption: `☀️ *BONO MAÑANA 100%* ☀️\n¡Bono disponible! Pedilo ahora.`,
@@ -54,31 +40,10 @@ export const scheduledMessages: ScheduledMessage[] = [
     parseMode: "Markdown",
   },
   {
-    id: "fichas_extra",
-    cron: "0 15 * * *",
-    caption: `🎁 *Beneficios fichas extra* 🎁\n¡Mirá este beneficio exclusivo!`,
-    foto: "assets/days/01/fichas_extra.jpg",
-    parseMode: "Markdown",
-  },
-  {
-    id: "estamos_activos_tarde",
-    cron: "30 16 * * *",
-    caption: `🟢 *¡SEGUIMOS ACTIVOS!* 🟢\nEstamos atendiendo con normalidad.`,
-    foto: "assets/days/01/estamos_activos_tarde.jpg",
-    parseMode: "Markdown",
-  },
-  {
     id: "bono_tarde",
     cron: "0 20 * * *",
     caption: `🌇 *BONO TARDE 100%* 🌇\n¡Bono de la tarde disponible!`,
     foto: "assets/days/01/bono_tarde.jpg",
-    parseMode: "Markdown",
-  },
-  {
-    id: "falta_30_tarde",
-    cron: "30 21 * * *",
-    caption: `⏰ *¡FALTAN 30 MIN PARA QUE ACABA EL BONO TARDE!* ⏰\nÚltima oportunidad.`,
-    foto: "assets/days/01/falta_30_tarde.jpg",
     parseMode: "Markdown",
   },
 ];
